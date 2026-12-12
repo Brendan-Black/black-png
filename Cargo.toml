@@ -6,12 +6,12 @@ license = "MIT"
 repository = "https://github.com/Brendan-Black/black-png"
 description = "PNG images, with no third-party dependencies"
 
+[package.metadata.black]
+version = "0.3.1"
+
 # No third-party crates. black-zlib is our own, pinned to a release tag.
 [dependencies]
 black-zlib = { git = "https://github.com/Brendan-Black/black-zlib", tag = "v0.1.0" }
-
-[package.metadata.black]
-version = "0.2.6"
 
 # black-rust: compiler and Clippy lints. Owned by cargo black; edit it in black-rust, not here.
 # Everything else is rustc's and Clippy's defaults, which `cargo black check` runs with -D warnings.
