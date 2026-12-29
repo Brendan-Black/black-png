@@ -24,6 +24,13 @@ pub use decode::{Image, decode};
 pub use encode::encode;
 pub use error::{Error, Result};
 
+/// The types of the chunks we both read and write.
+mod chunk_type {
+	pub(crate) const IHDR: &[u8; 4] = b"IHDR";
+	pub(crate) const IDAT: &[u8; 4] = b"IDAT";
+	pub(crate) const IEND: &[u8; 4] = b"IEND";
+}
+
 /// Every PNG starts with these 8 bytes.
 pub const SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1A, b'\n'];
 

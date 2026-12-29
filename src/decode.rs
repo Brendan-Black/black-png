@@ -2,7 +2,7 @@
 
 use black_zlib::checksum::crc32;
 
-use crate::{ColorType, Error, Result, SIGNATURE, filter};
+use crate::{ColorType, Error, Result, SIGNATURE, chunk_type, filter};
 
 /// A decoded image: `width * height` pixels, top row first, `color.channels()` bytes each.
 #[derive(Clone, PartialEq, Eq)]
@@ -104,7 +104,7 @@ pub fn decode(png: &[u8], max_bytes: usize) -> Result<Image> {
 	};
 	let mut chunks = Chunks { rest };
 	let (kind, data) = chunks.next().ok_or_else(|| Error::corrupt("no chunks"))??;
-	if &kind != b"IHDR" {
+	if &kind != chunk_type::IHDR {
 		return Err(Error::corrupt("the first chunk isn't IHDR"));
 	}
 	let h = header(data)?;
@@ -122,17 +122,17 @@ pub fn decode(png: &[u8], max_bytes: usize) -> Result<Image> {
 	let mut idat_done = false;
 	for chunk in chunks {
 		let (kind, data) = chunk?;
-		if !idat.is_empty() && &kind != b"IDAT" {
+		if !idat.is_empty() && &kind != chunk_type::IDAT {
 			idat_done = true;
 		}
 		let before_idat = |name: &str| {
 			if idat.is_empty() { Ok(()) } else { Err(Error::corrupt(format!("{name} comes after the pixel data"))) }
 		};
 		match &kind {
-			b"IDAT" if idat_done => return Err(Error::corrupt("IDAT chunks aren't consecutive")),
-			b"IDAT" => idat.extend_from_slice(data),
-			b"IEND" => break,
-			b"IHDR" => return Err(Error::corrupt("a second IHDR")),
+			chunk_type::IDAT if idat_done => return Err(Error::corrupt("IDAT chunks aren't consecutive")),
+			chunk_type::IDAT => idat.extend_from_slice(data),
+			chunk_type::IEND => break,
+			chunk_type::IHDR => return Err(Error::corrupt("a second IHDR")),
 			b"PLTE" => {
 				before_idat("PLTE")?;
 				if matches!(h.stored, Stored::Gray | Stored::GrayAlpha) {

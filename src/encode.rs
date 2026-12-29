@@ -2,7 +2,7 @@
 
 use black_zlib::checksum::crc32_update;
 
-use crate::{ColorType, Compression, Error, Result, SIGNATURE, filter};
+use crate::{ColorType, Compression, Error, Result, SIGNATURE, chunk_type, filter};
 
 /// The largest width or height PNG allows.
 const MAX_SIDE: u32 = (1 << 31) - 1;
@@ -41,11 +41,11 @@ pub fn encode(width: u32, height: u32, color: ColorType, pixels: &[u8], level: C
 	ihdr.extend(height.to_be_bytes());
 	// Bit depth 8, the color type, deflate, adaptive filtering, not interlaced.
 	ihdr.extend([8, color.code(), 0, 0, 0]);
-	chunk(&mut out, b"IHDR", &ihdr);
+	chunk(&mut out, chunk_type::IHDR, &ihdr);
 	for part in compressed.chunks(IDAT_SIZE) {
-		chunk(&mut out, b"IDAT", part);
+		chunk(&mut out, chunk_type::IDAT, part);
 	}
-	chunk(&mut out, b"IEND", &[]);
+	chunk(&mut out, chunk_type::IEND, &[]);
 	Ok(out)
 }
 
